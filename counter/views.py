@@ -1,37 +1,60 @@
 from django.shortcuts import render
-
-#Jl8ngV7lUZiifyep8SttSyibl71sPUSMLWZrhwWl
+import json
+from urllib.parse import quote_plus
+from urllib.request import Request, urlopen
 
 # Create your views here.
 def home(request):
-    import requests
-    
-    query = '1lb brisket and fries'
-    api_url = 'https://api.api-ninjas.com/v1/nutrition?query={}'.format(query)
-    response = requests.get(api_url, headers={'X-Api-Key': 'Jl8ngV7lUZiifyep8SttSyibl71sPUSMLWZrhwWl'})
-    if response.status_code == requests.codes.ok:
-        print(response.text)
-    else:
-        print("Error:", response.status_code, response.text)
-    return render(request, 'counter/home.html')
+    context = {
+        'query': 'Enter a food item above...',
+        'result': None,
+        'error': None,
+    }
 
-# context = {
-#     'query': query,
-#     'food_name': 'Granola',
-#     'calories': 489,
-#     'carbs': 66,
-#     'protein': 10,
-#     'fat': 10,
-#     'saturated_fat': 1.7,
-#     'fiber': 5.3,
-#     'sugar': 24,
-#     'sodium': 34,
-#     'potassium': 289,
-#     'cholesterol': 0,
-#     'high_sodium': True,       # boolean — show warning badge or not
-#     'jog_mins': 47,
-#     'yoga_mins': 81,
-#     'weights_mins': 65,
-#     'walk_mins': 122,
-#     'error': False,
-# }
+    if request.method == 'POST':
+        query = request.POST.get('query', '').strip()
+        context['query'] = query
+
+        if not query:
+            context['error'] = 'Please enter a food name.'
+            return render(request, 'counter/home.html', context)
+
+        search_url = (
+            'https://world.openfoodfacts.org/cgi/search.pl?search_terms={}&search_simple=1'
+            '&action=process&json=1&page_size=1'
+        ).format(quote_plus(query))
+
+        req = Request(search_url, headers={'User-Agent': 'Food Calorie Counter'})
+        try:
+            with urlopen(req) as response:
+                content = response.read()
+            data = json.loads(content)
+            products = data.get('products', [])
+
+            if not products:
+                context['error'] = 'No matching food item found. Try another search.'
+            else:
+                product = products[0]
+                nutriments = product.get('nutriments', {})
+                calories = nutriments.get('energy-kcal_100g') or nutriments.get('energy-kcal')
+                if calories is None:
+                    calories = nutriments.get('energy_100g')
+
+                context['result'] = {
+                    'name': product.get('product_name', query).title(),
+                    'calories': calories,
+                    'carbs': nutriments.get('carbohydrates_100g'),
+                    'protein': nutriments.get('proteins_100g'),
+                    'fat': nutriments.get('fat_100g'),
+                    'saturated_fat': nutriments.get('saturated-fat_100g'),
+                    'fiber': nutriments.get('fiber_100g'),
+                    'sodium': nutriments.get('sodium_100g'),
+                    'sugar': nutriments.get('sugars_100g'),
+                }
+        except Exception as e:
+            context['error'] = 'Unable to fetch nutrition data at this time.'
+            print(e)
+
+    return render(request, 'counter/home.html', context)
+
+    
