@@ -1,9 +1,25 @@
+"""
+views.py — Food Calorie Counter
+
+Handles food nutrition lookup from a local Nepali food database and the
+Open Food Facts API. Also computes estimated exercise durations needed
+to burn the retrieved calories.
+"""
+
 from django.shortcuts import render
 import json
 from urllib.parse import quote_plus
 from urllib.request import Request, urlopen
 
-# Create your views here.
+# ---------------------------------------------------------------------------
+# Calories burned per minute for common activities (approximate averages)
+# ---------------------------------------------------------------------------
+CALORIE_BURN_RATES = {
+    'jogging': 10,        # ~10 kcal/min at moderate pace
+    'power_yoga': 7,      # ~7  kcal/min
+    'weightlifting': 6,   # ~6  kcal/min
+    'brisk_walking': 5,   # ~5  kcal/min
+}
 LOCAL_NEPALI_FOODS = {
     'dal bhat': {
         'name': 'Dal Bhat',
@@ -199,11 +215,23 @@ LOCAL_NEPALI_FOODS = {
     },
 }
 
+def _compute_burn_times(calories):
+    """Return a dict of activity -> minutes needed to burn `calories`."""
+    if not calories:
+        return {}
+    return {
+        activity: max(1, round(calories / rate))
+        for activity, rate in CALORIE_BURN_RATES.items()
+    }
+
+
 def home(request):
+    """Render the home page and handle food nutrition lookups."""
     context = {
-        'query': 'Enter a food item above...',
+        'query': '',
         'result': None,
         'error': None,
+        'burn_times': {},
     }
 
     if request.method == 'POST':
@@ -224,6 +252,7 @@ def home(request):
 
         if local_food:
             context['result'] = local_food
+            context['burn_times'] = _compute_burn_times(local_food.get('calories'))
             return render(request, 'counter/home.html', context)
 
         search_url = (
@@ -247,7 +276,7 @@ def home(request):
                 if calories is None:
                     calories = nutriments.get('energy_100g')
 
-                context['result'] = {
+                result = {
                     'name': product.get('product_name', query).title(),
                     'calories': calories,
                     'carbs': nutriments.get('carbohydrates_100g'),
@@ -259,10 +288,10 @@ def home(request):
                     'sugar': nutriments.get('sugars_100g'),
                     'image': product.get('image_front_small_url') or product.get('image_url'),
                 }
+                context['result'] = result
+                context['burn_times'] = _compute_burn_times(calories)
         except Exception as e:
-            context['error'] = 'Unable to fetch nutrition data at this time.'
-            print(e)
+            context['error'] = 'Unable to fetch nutrition data at this time. Please try again.'
+            print(f'[Food Calorie Counter] API error: {e}')
 
     return render(request, 'counter/home.html', context)
-
-    

@@ -6,113 +6,354 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Foodie Calorie Finder — Look up nutrition facts and calorie counts for any food, including Nepali favourites." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous" />
     <link href="{% static 'counter/style.css' %}" rel="stylesheet" />
 
     <title>Foodie Calorie Finder</title>
+
+    <style>
+        /* ── Global reset & theme ────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #e0e0f0;
+        }
+
+        /* ── Header / hero ───────────────────────────────────────────── */
+        .hero {
+            text-align: center;
+            padding: 3.5rem 1rem 2rem;
+        }
+
+        .hero .logo {
+            height: 90px;
+            filter: drop-shadow(0 0 18px rgba(138, 99, 255, 0.7));
+            transition: transform 0.3s ease;
+        }
+        .hero .logo:hover { transform: scale(1.07); }
+
+        .hero h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-top: 1rem;
+            letter-spacing: -0.5px;
+        }
+
+        .hero p.tagline {
+            color: #9ca3af;
+            font-size: 0.95rem;
+            margin-top: 0.35rem;
+        }
+
+        /* ── Search form ─────────────────────────────────────────────── */
+        .search-wrapper {
+            max-width: 640px;
+            margin: 2rem auto 0;
+        }
+
+        .search-wrapper .input-group {
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(138, 99, 255, 0.35);
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .search-wrapper input {
+            background: transparent;
+            border: none;
+            color: #e0e0f0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            padding: 0.9rem 1.4rem;
+        }
+        .search-wrapper input::placeholder { color: #9ca3af; }
+        .search-wrapper input:focus {
+            outline: none;
+            box-shadow: none;
+            background: transparent;
+            color: #e0e0f0;
+        }
+
+        .search-wrapper .btn-search {
+            background: linear-gradient(135deg, #7c3aed, #3b82f6);
+            border: none;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            padding: 0 1.8rem;
+            border-radius: 0 50px 50px 0;
+            transition: opacity 0.2s ease, transform 0.15s ease;
+            white-space: nowrap;
+        }
+        .search-wrapper .btn-search:hover {
+            opacity: 0.88;
+            transform: scale(1.03);
+        }
+
+        /* ── Alert ───────────────────────────────────────────────────── */
+        .alert-custom {
+            max-width: 640px;
+            margin: 1.2rem auto 0;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+            border-radius: 12px;
+            padding: 0.8rem 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        /* ── Result section ──────────────────────────────────────────── */
+        .result-section {
+            max-width: 900px;
+            margin: 2.5rem auto 3rem;
+            padding: 0 1rem;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .result-header .food-name {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #f0e6ff;
+        }
+
+        .result-header .calorie-badge {
+            display: inline-block;
+            margin-top: 0.5rem;
+            background: linear-gradient(135deg, #7c3aed, #3b82f6);
+            color: #fff;
+            font-size: 1.6rem;
+            font-weight: 700;
+            padding: 0.35rem 1.4rem;
+            border-radius: 50px;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+        }
+
+        .result-header .food-image {
+            display: block;
+            margin: 1.4rem auto 0;
+            max-height: 220px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            object-fit: cover;
+        }
+
+        /* ── High sodium warning ─────────────────────────────────────── */
+        .sodium-warning {
+            background: rgba(234, 179, 8, 0.12);
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            color: #fde68a;
+            border-radius: 12px;
+            padding: 0.75rem 1.2rem;
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        /* ── Nutrition + Burn card grid ──────────────────────────────── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 640px) { .cards-grid { grid-template-columns: 1fr; } }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 1.6rem;
+        }
+
+        .glass-card h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #a78bfa;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.3px;
+        }
+
+        /* Nutrition list */
+        .nutrition-list { list-style: none; padding: 0; }
+        .nutrition-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.92rem;
+        }
+        .nutrition-list li:last-child { border-bottom: none; }
+        .nutrition-list li .label { color: #9ca3af; }
+        .nutrition-list li .value { font-weight: 600; color: #e0e0f0; }
+        .nutrition-list li.serving-row .label { color: #e0e0f0; font-weight: 600; }
+
+        /* Burn time items */
+        .burn-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .burn-item:last-child { border-bottom: none; }
+        .burn-item img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 6px rgba(138, 99, 255, 0.4));
+        }
+        .burn-item .burn-text h5 {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #f0e6ff;
+            margin: 0;
+        }
+        .burn-item .burn-text p {
+            font-size: 0.82rem;
+            color: #9ca3af;
+            margin: 0.15rem 0 0;
+        }
+        .burn-item .burn-text p strong { color: #60a5fa; }
+    </style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8 text-center">
-                <img src="{% static 'counter/images/logo.png' %}" class=" img-responsive logo mb-5 mt-5" />
+    <div class="hero">
+        <img src="{% static 'counter/images/logo.png' %}" class="logo" alt="Foodie logo" />
+        <h1>Foodie Calorie Finder</h1>
+        <p class="tagline">Search any food — including your favourite Nepali dishes 🍛</p>
 
-                <form method="POST" >
-                    {% csrf_token %} 
-                    <div class="input-group input-group-lg mb-5">
-                        <input type="text" name="query" class="form-control inputstyle"
-                            placeholder="search for calories in your food..." value="{{ query }}" required>
-                        <button class="btn whoop" type="submit" id="button-addon2">Find calories</button>
-                    </div>
-                </form>
-                {% if error %}
-                <div class="alert alert-warning">{{ error }}</div>
-                {% endif %}
-                {% if result %}
-                <h1>{{ result.name }} has a total of <strong>{{ result.calories|default:'N/A' }}</strong> Calories</h1>
-
-                {% if result.image %}
-                <div class="mb-3">
-                    <img src="{{ result.image }}" alt="{{ result.name }}" class="img-fluid rounded" style="max-height:250px;">
+        <div class="search-wrapper">
+            <form method="POST" id="search-form">
+                {% csrf_token %}
+                <div class="input-group">
+                    <input type="text" id="query-input" name="query"
+                           placeholder="e.g. Dal Bhat, Momos, Apple..."
+                           value="{{ query }}" required autocomplete="off" />
+                    <button class="btn-search" type="submit" id="btn-find-calories">Find Calories</button>
                 </div>
-                {% endif %}
-
-                {% if result.sodium %}
-                <div class="alert alert-danger d-flex align-items-center mt-3" role="alert">
-                    <div>
-                        This food contains a high amount of sodium. High sodium may increase water retention.
-                    </div>
-                </div>
-                {% endif %}
-            </div>
+            </form>
         </div>
-        <div class="row justify-content-center mt-5 mb-5">
-                <div class="col-md-10 caloriescont shadow rounded">
-                    <div class="row">
 
-                        <div class="col-md-6">
-                            <h2 class="mt-3 mb-4">Nutritional Values </h2><span></span>
-                            <ul>
-                                <li class="servingsize">Serving Size per 100g <span class="float-end">100g</span></li>
-                                <li>Carbohydrates: <span class="float-end">{{ result.carbs|default:'N/A' }}</span></li>
-                                <li>Protein: <span class="float-end">{{ result.protein|default:'N/A' }}</span></li>
-                                <li>Saturated fat: <span class="float-end">{{ result.saturated_fat|default:'N/A' }}</span></li>
-                                <li>Total Fat: <span class="float-end">{{ result.fat|default:'N/A' }}</span></li>
-                                <li>Fiber Content: <span class="float-end">{{ result.fiber|default:'N/A' }}</span></li>
-                                <li>Sodium: <span class="float-end">{{ result.sodium|default:'N/A' }}</span></li>
-                                <li>Sugar: <span class="float-end">{{ result.sugar|default:'N/A' }}</span></li>
-                            </ul>
-                        </div>
-                        <div class="col-md-6 mb-5">
-                            <h4 class="mt-3 mb-4">To burn {{ result.calories|default:'0' }} calories you will have to</h4>
-                            <div class="d-flex align-items-center mb-5">
-                                <div class="flex-shrink-0">
-                                   <img src="{% static 'counter/images/running.png' %}" alt="Running icon" width="80" height="80" style="object-fit: contain;">
-                                </div>
-                                <div class="flex-grow-1 ms-3">
-                                    <h5> Jog </h5>
-                                    <p>you will have to jog for <strong>
-                                            20</strong> Minutes</p>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center mb-5">
-                                <div class="flex-shrink-0">
-                                    <img src="{% static 'counter/images/yoga.png' %}" alt="Yoga icon" width="80" height="80" style="object-fit: contain;">
-                                </div>
-                                <div class="flex-grow-1 ms-4">
-                                    <h5> Do Power Yoga </h5>
-                                    <p>you will have to Power Yoga for <strong>
-                                            20 </strong> Minutes</p>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center mb-5">
-                                <div class="flex-shrink-0">
-                                    <img src="{% static 'counter/images/weightlifter.png' %}" alt="Weightlifting icon" width="80" height="80" style="object-fit: contain;  ">
-                                </div>
-                                <div class="flex-grow-1 ms-4">
-                                    <h5>Get a Gym Workout </h5>
-                                    <p>you will have to lift weight for <strong>
-                                            20 </strong> Minutes </p>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center">
-                                <div class="flex-shrink-0">
-                                    <img src="{% static 'counter/images/walking.png' %}" alt="Walking icon" width="80" height="80" style="object-fit: contain;">
-                                </div>
-                                <div class="flex-grow-1 ms-1">
-                                    <h5> Go for a Brisk Walk </h5>
-                                    <p>you will have to brisk walk for <strong>
-                                            20 </strong> Minutes</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        {% if error %}
+        <div class="alert-custom" role="alert">⚠️ {{ error }}</div>
         {% endif %}
     </div>
+
+    {% if result %}
+    <section class="result-section" id="result-section">
+        <div class="result-header">
+            <div class="food-name">{{ result.name }}</div>
+            <div class="calorie-badge">{{ result.calories|default:'N/A' }} kcal</div>
+            {% if result.image %}
+            <img src="{{ result.image }}" alt="{{ result.name }}" class="food-image" />
+            {% endif %}
+        </div>
+
+        {% if result.sodium %}
+        <div class="sodium-warning">
+            ⚠️ This food contains a notable amount of sodium. High sodium intake may increase water retention and blood pressure.
+        </div>
+        {% endif %}
+
+        <div class="cards-grid">
+            <!-- Nutritional Values -->
+            <div class="glass-card">
+                <h2>🥗 Nutritional Values</h2>
+                <ul class="nutrition-list">
+                    <li class="serving-row">
+                        <span class="label">Serving Size</span>
+                        <span class="value">100 g</span>
+                    </li>
+                    <li>
+                        <span class="label">Carbohydrates</span>
+                        <span class="value">{{ result.carbs|default:'N/A' }} g</span>
+                    </li>
+                    <li>
+                        <span class="label">Protein</span>
+                        <span class="value">{{ result.protein|default:'N/A' }} g</span>
+                    </li>
+                    <li>
+                        <span class="label">Total Fat</span>
+                        <span class="value">{{ result.fat|default:'N/A' }} g</span>
+                    </li>
+                    <li>
+                        <span class="label">Saturated Fat</span>
+                        <span class="value">{{ result.saturated_fat|default:'N/A' }} g</span>
+                    </li>
+                    <li>
+                        <span class="label">Fiber</span>
+                        <span class="value">{{ result.fiber|default:'N/A' }} g</span>
+                    </li>
+                    <li>
+                        <span class="label">Sodium</span>
+                        <span class="value">{{ result.sodium|default:'N/A' }} mg</span>
+                    </li>
+                    <li>
+                        <span class="label">Sugar</span>
+                        <span class="value">{{ result.sugar|default:'N/A' }} g</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Burn Calories -->
+            <div class="glass-card">
+                <h2>🔥 Burn {{ result.calories|default:'0' }} kcal by…</h2>
+
+                <div class="burn-item">
+                    <img src="{% static 'counter/images/running.png' %}" alt="Jogging" />
+                    <div class="burn-text">
+                        <h5>Jogging</h5>
+                        <p>Run for <strong>{{ burn_times.jogging|default:'~' }} min</strong></p>
+                    </div>
+                </div>
+
+                <div class="burn-item">
+                    <img src="{% static 'counter/images/yoga.png' %}" alt="Power Yoga" />
+                    <div class="burn-text">
+                        <h5>Power Yoga</h5>
+                        <p>Practise for <strong>{{ burn_times.power_yoga|default:'~' }} min</strong></p>
+                    </div>
+                </div>
+
+                <div class="burn-item">
+                    <img src="{% static 'counter/images/weightlifter.png' %}" alt="Weightlifting" />
+                    <div class="burn-text">
+                        <h5>Gym Workout</h5>
+                        <p>Lift weights for <strong>{{ burn_times.weightlifting|default:'~' }} min</strong></p>
+                    </div>
+                </div>
+
+                <div class="burn-item">
+                    <img src="{% static 'counter/images/walking.png' %}" alt="Brisk Walk" />
+                    <div class="burn-text">
+                        <h5>Brisk Walking</h5>
+                        <p>Walk briskly for <strong>{{ burn_times.brisk_walking|default:'~' }} min</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
 </body>
 
 </html>
